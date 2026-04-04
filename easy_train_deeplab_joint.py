@@ -1,25 +1,24 @@
 import sys
-
-from train_postprocessor_only import main as train_main
+from train_deeplab_joint_two_stage import main as train_main
 
 
 if __name__ == "__main__":
     default_args = [
-        "train_postprocessor_only.py",
+        "train_deeplab_joint_two_stage.py",
         "--dataset-path",
-        r"D:\project\pythonProject\Road_Identification\SAM2-UNet\deepglobe",
+        "/root/autodl-fs/Deepglobe/deepglobe",
         "--logs-dir",
-        "./logs_postprocessor_only",
+        "/root/tf-logs/logs_joint",
         "--save-dir",
-        "./checkpoints_postprocessor_only",
-        "--deeplab-weights",
-        "./checkpoints_deepglobe/best_epoch_weights.pth",
+        "./checkpoint_joint",
         "--epochs",
         "80",
+        "--freeze-epochs",
+        "40",
         "--batch-size",
-        "4",
+        "6",
         "--num-workers",
-        "4",
+        "8",
         "--input-shape",
         "512",
         "512",
@@ -28,11 +27,11 @@ if __name__ == "__main__":
         "--downsample-factor",
         "16",
         "--lr",
-        "0.001",
+        "0.007",
         "--min-lr",
         "0.00001",
         "--optimizer",
-        "adam",
+        "sgd",
         "--focal-loss",
         "--dice-loss",
         "--cls-weights",
@@ -42,10 +41,7 @@ if __name__ == "__main__":
         "3",
         "--post-hidden-channels",
         "32",
-        # 禁用方向桥接模块
         "--disable-direction-bridge",
-        # 不使用形态学后处理（可选，如需启用可注释掉下面这行）
-        # "--disable-post-morphology",
         "--save-period",
         "5",
         "--eval-period",

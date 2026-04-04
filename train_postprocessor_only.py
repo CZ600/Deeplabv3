@@ -394,7 +394,7 @@ def main():
 
     # 记录训练日志
     time_str = datetime.datetime.strftime(datetime.datetime.now(), "%Y_%m_%d_%H_%M_%S")
-    log_dir = os.path.join(args.logs_dir, "loss_" + time_str)
+    log_dir = os.path.join(args.logs_dir, "Post_" + time_str)
     loss_history = LossHistory(log_dir, model, input_shape=args.input_shape)
 
     # 混合精度训练

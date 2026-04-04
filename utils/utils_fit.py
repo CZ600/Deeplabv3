@@ -229,14 +229,14 @@ def fit_one_epoch(
 
         if local_rank == 0:
             global_step = epoch * epoch_step + iteration + 1
-            loss_history.add_scalar("step/loss", loss.item(), global_step)
-            loss_history.add_scalar("step/f_score", _f_score.item(), global_step)
-            loss_history.add_scalar("step/precision", _precision.item(), global_step)
-            loss_history.add_scalar("step/recall", _recall.item(), global_step)
+            loss_history.add_scalar("step/train/loss", loss.item(), global_step)
+            loss_history.add_scalar("step/train/f_score", _f_score.item(), global_step)
+            loss_history.add_scalar("step/train/precision", _precision.item(), global_step)
+            loss_history.add_scalar("step/train/recall", _recall.item(), global_step)
             loss_history.add_scalar("step/lr", get_lr(optimizer), global_step)
             if loss_stats:
-                loss_history.add_scalar("step/refined_loss", loss_stats.get("refined_loss", loss.item()), global_step)
-                loss_history.add_scalar("step/aux_loss", loss_stats.get("aux_loss", 0.0), global_step)
+                loss_history.add_scalar("step/train/refined_loss", loss_stats.get("refined_loss", loss.item()), global_step)
+                loss_history.add_scalar("step/train/aux_loss", loss_stats.get("aux_loss", 0.0), global_step)
             pbar.set_postfix(
                 **{
                     "total_loss": total_loss / (iteration + 1),
@@ -302,15 +302,15 @@ def fit_one_epoch(
 
             if local_rank == 0:
                 global_step = epoch * epoch_step_val + iteration + 1
-                loss_history.add_scalar("step/val_loss", loss.item(), global_step)
-                loss_history.add_scalar("step/val_f_score", _f_score.item(), global_step)
-                loss_history.add_scalar("step/val_precision", _precision.item(), global_step)
-                loss_history.add_scalar("step/val_recall", _recall.item(), global_step)
+                loss_history.add_scalar("step/val/loss", loss.item(), global_step)
+                loss_history.add_scalar("step/val/f_score", _f_score.item(), global_step)
+                loss_history.add_scalar("step/val/precision", _precision.item(), global_step)
+                loss_history.add_scalar("step/val/recall", _recall.item(), global_step)
                 if loss_stats:
                     loss_history.add_scalar(
-                        "step/val_refined_loss", loss_stats.get("refined_loss", loss.item()), global_step
+                        "step/val/refined_loss", loss_stats.get("refined_loss", loss.item()), global_step
                     )
-                    loss_history.add_scalar("step/val_aux_loss", loss_stats.get("aux_loss", 0.0), global_step)
+                    loss_history.add_scalar("step/val/aux_loss", loss_stats.get("aux_loss", 0.0), global_step)
                 pbar.set_postfix(
                     **{
                         "val_loss": val_loss / (iteration + 1),
@@ -350,10 +350,8 @@ def fit_one_epoch(
         )
 
         if supports_aux_output:
-            loss_history.add_scalar("epoch/refined_loss", total_refined_loss / epoch_step, epoch + 1)
-            loss_history.add_scalar("epoch/aux_loss", total_aux_loss / epoch_step, epoch + 1)
-            loss_history.add_scalar("epoch/val_refined_loss", val_refined_loss / epoch_step_val, epoch + 1)
-            loss_history.add_scalar("epoch/val_aux_loss", val_aux_loss / epoch_step_val, epoch + 1)
+            loss_history.add_scalars("epoch/refined_loss", {"train": total_refined_loss / epoch_step, "val": val_refined_loss / epoch_step_val}, epoch + 1)
+            loss_history.add_scalars("epoch/aux_loss", {"train": total_aux_loss / epoch_step, "val": val_aux_loss / epoch_step_val}, epoch + 1)
 
         miou = eval_callback.on_epoch_end(epoch + 1, model_train)
         if miou is not None:

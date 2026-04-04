@@ -46,29 +46,47 @@ class LossHistory:
     ):
         self.losses.append(loss)
         self.val_loss.append(val_loss)
-        self.writer.add_scalar("loss", loss, epoch)
-        self.writer.add_scalar("val_loss", val_loss, epoch)
-        if f_score is not None:
-            self.writer.add_scalar("f_score", f_score, epoch)
-        if val_f_score is not None:
-            self.writer.add_scalar("val_f_score", val_f_score, epoch)
-        if dice is not None:
-            self.writer.add_scalar("dice", dice, epoch)
-        if val_dice is not None:
-            self.writer.add_scalar("val_dice", val_dice, epoch)
-        if precision is not None:
-            self.writer.add_scalar("precision", precision, epoch)
-        if val_precision is not None:
-            self.writer.add_scalar("val_precision", val_precision, epoch)
-        if recall is not None:
-            self.writer.add_scalar("recall", recall, epoch)
-        if val_recall is not None:
-            self.writer.add_scalar("val_recall", val_recall, epoch)
+        self.writer.add_scalars("loss", {"train": loss, "val": val_loss}, epoch)
+        if f_score is not None or val_f_score is not None:
+            f_score_dict = {}
+            if f_score is not None:
+                f_score_dict["train"] = f_score
+            if val_f_score is not None:
+                f_score_dict["val"] = val_f_score
+            if f_score_dict:
+                self.writer.add_scalars("f_score", f_score_dict, epoch)
+        if dice is not None or val_dice is not None:
+            dice_dict = {}
+            if dice is not None:
+                dice_dict["train"] = dice
+            if val_dice is not None:
+                dice_dict["val"] = val_dice
+            if dice_dict:
+                self.writer.add_scalars("dice", dice_dict, epoch)
+        if precision is not None or val_precision is not None:
+            precision_dict = {}
+            if precision is not None:
+                precision_dict["train"] = precision
+            if val_precision is not None:
+                precision_dict["val"] = val_precision
+            if precision_dict:
+                self.writer.add_scalars("precision", precision_dict, epoch)
+        if recall is not None or val_recall is not None:
+            recall_dict = {}
+            if recall is not None:
+                recall_dict["train"] = recall
+            if val_recall is not None:
+                recall_dict["val"] = val_recall
+            if recall_dict:
+                self.writer.add_scalars("recall", recall_dict, epoch)
         if lr is not None:
             self.writer.add_scalar("lr", lr, epoch)
 
     def add_scalar(self, name, value, epoch):
         self.writer.add_scalar(name, value, epoch)
+
+    def add_scalars(self, main_tag, tag_scalar_dict, global_step=None, walltime=None):
+        self.writer.add_scalars(main_tag, tag_scalar_dict, global_step, walltime)
 
 
 class EvalCallback:

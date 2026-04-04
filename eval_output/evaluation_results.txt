@@ -1,0 +1,13 @@
+Postprocessor Evaluation Results
+============================================================
+
+Weights: /root/autodl-tmp/Deeplabv3/checkpoint/best_epoch_weights.pth
+Dataset: /root/autodl-fs/Deepglobe/deepglobe
+Split: val
+
+mIoU:           48.0449%
+Road IoU:       0.0005%
+Background IoU: 96.0892%
+F1 Score:       0.5699
+Precision:      0.6626
+Recall:         0.5000
