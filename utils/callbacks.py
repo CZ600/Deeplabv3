@@ -20,73 +20,16 @@ class LossHistory:
         self.log_dir = log_dir
         self.losses = []
         self.val_loss = []
+        self.writer = None
 
-        os.makedirs(self.log_dir)
-        self.writer = SummaryWriter(self.log_dir)
-        try:
-            dummy_input = torch.randn(2, 3, input_shape[0], input_shape[1])
-            self.writer.add_graph(model, dummy_input)
-        except Exception:
-            pass
-
-    def append_loss(
-        self,
-        epoch,
-        loss,
-        val_loss,
-        f_score=None,
-        val_f_score=None,
-        lr=None,
-        dice=None,
-        val_dice=None,
-        precision=None,
-        val_precision=None,
-        recall=None,
-        val_recall=None,
-    ):
-        self.losses.append(loss)
-        self.val_loss.append(val_loss)
-        self.writer.add_scalars("loss", {"train": loss, "val": val_loss}, epoch)
-        if f_score is not None or val_f_score is not None:
-            f_score_dict = {}
-            if f_score is not None:
-                f_score_dict["train"] = f_score
-            if val_f_score is not None:
-                f_score_dict["val"] = val_f_score
-            if f_score_dict:
-                self.writer.add_scalars("f_score", f_score_dict, epoch)
-        if dice is not None or val_dice is not None:
-            dice_dict = {}
-            if dice is not None:
-                dice_dict["train"] = dice
-            if val_dice is not None:
-                dice_dict["val"] = val_dice
-            if dice_dict:
-                self.writer.add_scalars("dice", dice_dict, epoch)
-        if precision is not None or val_precision is not None:
-            precision_dict = {}
-            if precision is not None:
-                precision_dict["train"] = precision
-            if val_precision is not None:
-                precision_dict["val"] = val_precision
-            if precision_dict:
-                self.writer.add_scalars("precision", precision_dict, epoch)
-        if recall is not None or val_recall is not None:
-            recall_dict = {}
-            if recall is not None:
-                recall_dict["train"] = recall
-            if val_recall is not None:
-                recall_dict["val"] = val_recall
-            if recall_dict:
-                self.writer.add_scalars("recall", recall_dict, epoch)
-        if lr is not None:
-            self.writer.add_scalar("lr", lr, epoch)
+    def append_loss(self, *args, **kwargs):
+        pass
 
     def add_scalar(self, name, value, epoch):
-        self.writer.add_scalar(name, value, epoch)
+        pass
 
     def add_scalars(self, main_tag, tag_scalar_dict, global_step=None, walltime=None):
-        self.writer.add_scalars(main_tag, tag_scalar_dict, global_step, walltime)
+        pass
 
 
 class EvalCallback:
@@ -129,7 +72,9 @@ class EvalCallback:
     def get_miou_prediction(self, image):
         image = cvtColor(image)
         original_h, original_w = np.array(image).shape[:2]
-        image_data, nw, nh = resize_image(image, (self.input_shape[1], self.input_shape[0]))
+        image_data, nw, nh = resize_image(
+            image, (self.input_shape[1], self.input_shape[0])
+        )
         image_data = np.expand_dims(
             np.transpose(preprocess_input(np.array(image_data, np.float32)), (2, 0, 1)),
             0,
@@ -146,7 +91,9 @@ class EvalCallback:
             left = int((self.input_shape[1] - nw) // 2)
             pr = pr[top : top + nh, left : left + nw]
             pr = pr.argmax(axis=-1).astype(np.uint8)
-            pr = cv2.resize(pr, (original_w, original_h), interpolation=cv2.INTER_NEAREST)
+            pr = cv2.resize(
+                pr, (original_w, original_h), interpolation=cv2.INTER_NEAREST
+            )
 
         return pr
 
@@ -162,7 +109,9 @@ class EvalCallback:
             if image_name == image_id:
                 image_name = image_id.split("_")[0] + "_sat"
 
-            image_path = os.path.join(self.dataset_path, self.dataset_split, "data", image_name + ".jpg")
+            image_path = os.path.join(
+                self.dataset_path, self.dataset_split, "data", image_name + ".jpg"
+            )
             gt_path = os.path.join(gt_dir, image_id + ".png")
 
             image = Image.open(image_path)
@@ -170,7 +119,11 @@ class EvalCallback:
             label = self._ensure_label_map(np.array(Image.open(gt_path)))
 
             if pred.shape != label.shape:
-                pred = cv2.resize(pred, (label.shape[1], label.shape[0]), interpolation=cv2.INTER_NEAREST)
+                pred = cv2.resize(
+                    pred,
+                    (label.shape[1], label.shape[0]),
+                    interpolation=cv2.INTER_NEAREST,
+                )
 
             hist += fast_hist(label.flatten(), pred.flatten(), self.num_classes)
 
